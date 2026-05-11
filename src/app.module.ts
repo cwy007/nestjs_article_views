@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Inject, Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -7,7 +7,7 @@ import { ArticleModule } from './article/article.module';
 import { User } from './user/entities/user.entity';
 import { Article } from './article/entities/article.entity';
 import { RedisModule } from './redis/redis.module';
-import { ScheduleModule } from '@nestjs/schedule';
+import { ScheduleModule, SchedulerRegistry } from '@nestjs/schedule';
 import { TaskModule } from './task/task.module';
 
 @Module({
@@ -37,4 +37,19 @@ import { TaskModule } from './task/task.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {
+
+  @Inject(SchedulerRegistry)
+  private schedulerRegistry: SchedulerRegistry;
+
+  onApplicationBootstrap() {
+    const timeout = this.schedulerRegistry.getTimeout('timeoutTask');
+    console.log('Timeout task will execute in', timeout._idleTimeout / 1000, 'seconds');
+
+    const jobs = this.schedulerRegistry.getCronJobs();
+    console.log('Registered cron jobs:', Array.from(jobs.keys()), jobs);
+
+    const intervals = this.schedulerRegistry.getIntervals();
+    console.log('Registered intervals:', Array.from(intervals.keys()));
+  }
+}

@@ -8,13 +8,17 @@ export class TaskService {
   @Inject(ArticleService)
   private articleService: ArticleService;
 
-  @Cron(CronExpression.EVERY_DAY_AT_4AM)
+  @Cron(CronExpression.EVERY_DAY_AT_4AM, {
+    name: 'dailyFlushTask',
+  })
   handleCron() {
     console.log('Cron job executed at', new Date());
     this.articleService.flushRedisToDb();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  @Cron(CronExpression.EVERY_5_SECONDS, {
+    name: 'every5SecondsTask',
+  })
   handleCronEvery5Seconds() {
     // console.log('Cron job executed every 5 seconds at', new Date());
   }
