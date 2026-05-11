@@ -43,13 +43,39 @@ export class AppModule {
   private schedulerRegistry: SchedulerRegistry;
 
   onApplicationBootstrap() {
-    const timeout = this.schedulerRegistry.getTimeout('timeoutTask');
-    console.log('Timeout task will execute in', timeout._idleTimeout / 1000, 'seconds');
+    // const timeout = this.schedulerRegistry.getTimeout('timeoutTask');
+    // console.log('Timeout task will execute in', timeout._idleTimeout / 1000, 'seconds');
 
-    const jobs = this.schedulerRegistry.getCronJobs();
-    console.log('Registered cron jobs:', Array.from(jobs.keys()), jobs);
+    // const jobs = this.schedulerRegistry.getCronJobs();
+    // console.log('Registered cron jobs:', Array.from(jobs.keys()), jobs);
 
+    // const intervals = this.schedulerRegistry.getIntervals();
+    // console.log('Registered intervals:', Array.from(intervals.keys()));
+
+    // delete crons
+    const crons = this.schedulerRegistry.getCronJobs();
+    for (const [name, job] of crons) {
+      job.stop();
+      this.schedulerRegistry.deleteCronJob(name);
+    }
+
+    // delete intervals
     const intervals = this.schedulerRegistry.getIntervals();
-    console.log('Registered intervals:', Array.from(intervals.keys()));
+    for (const name of intervals) {
+      clearInterval(this.schedulerRegistry.getInterval(name));
+      this.schedulerRegistry.deleteInterval(name);
+    }
+
+    // delete timeouts
+    const timeouts = this.schedulerRegistry.getTimeouts();
+    for (const name of timeouts) {
+      clearTimeout(this.schedulerRegistry.getTimeout(name));
+      this.schedulerRegistry.deleteTimeout(name);
+    }
+
+    console.log('crons', this.schedulerRegistry.getCronJobs());
+    console.log('intervals', this.schedulerRegistry.getIntervals());
+    console.log('timeouts', this.schedulerRegistry.getTimeouts());
+
   }
 }
