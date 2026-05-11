@@ -4,6 +4,8 @@ import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from './user/user.module';
 import { ArticleModule } from './article/article.module';
+import { User } from './user/entities/user.entity';
+import { Article } from './article/entities/article.entity';
 
 @Module({
   imports: [
@@ -16,7 +18,7 @@ import { ArticleModule } from './article/article.module';
       database: "article_views",
       synchronize: true,
       logging: true,
-      entities: [],
+      entities: [User, Article],
       poolSize: 10,
       connectorPackage: 'mysql2',
       extra: {
