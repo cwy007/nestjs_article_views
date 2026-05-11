@@ -8,7 +8,7 @@ export class TaskService {
   @Inject(ArticleService)
   private articleService: ArticleService;
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  @Cron(CronExpression.EVERY_DAY_AT_4AM)
   handleCron() {
     console.log('Cron job executed at', new Date());
     this.articleService.flushRedisToDb();
