@@ -5,7 +5,7 @@ import { UpdateArticleDto } from './dto/update-article.dto';
 
 @Controller('article')
 export class ArticleController {
-  constructor(private readonly articleService: ArticleService) {}
+  constructor(private readonly articleService: ArticleService) { }
 
   @Post()
   create(@Body() createArticleDto: CreateArticleDto) {
@@ -20,6 +20,11 @@ export class ArticleController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.articleService.findOne(+id);
+  }
+
+  @Get(':id/view')
+  view(@Param('id') id: string) {
+    return this.articleService.view(+id);
   }
 
   @Patch(':id')
