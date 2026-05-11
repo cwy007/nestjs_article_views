@@ -8,6 +8,7 @@ import { User } from './user/entities/user.entity';
 import { Article } from './article/entities/article.entity';
 import { RedisModule } from './redis/redis.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { TaskModule } from './task/task.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     UserModule,
     ArticleModule,
     RedisModule,
+    TaskModule,
   ],
   controllers: [AppController],
   providers: [AppService],
