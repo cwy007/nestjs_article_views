@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Session, Req } from '@nestjs/common';
 import { ArticleService } from './article.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
+import { type Request } from 'express';
 
 @Controller('article')
 export class ArticleController {
@@ -23,8 +24,9 @@ export class ArticleController {
   }
 
   @Get(':id/view')
-  view(@Param('id') id: string) {
-    return this.articleService.view(+id);
+  view(@Param('id') id: string, @Session() session: Record<string, any>, @Req() req: Request) {
+    const userId = session.user?.id || req.ip;
+    return this.articleService.view(+id, userId);
   }
 
   @Patch(':id')

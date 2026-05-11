@@ -34,7 +34,7 @@ export class ArticleService {
     });
   }
 
-  async view(id: number) {
+  async view(id: number, userId: number) {
     const res = await this.redisService.hashGet(`article:${id}:views`);
 
     if (res.viewCount === undefined) {
@@ -58,10 +58,15 @@ export class ArticleService {
       }
       throw new NotFoundException('文章不存在');
     } else {
-      await this.redisService.hashSet(`article:${id}:views`, {
-        ...res,
-        viewCount: Number(res.viewCount) + 1,
-      });
+      const cacheKey = `article_${id}_user_${userId}_flag`;
+      const flag = await this.redisService.get(cacheKey);
+      if (!flag) {
+        await this.redisService.hashSet(`article:${id}:views`, {
+          ...res,
+          viewCount: Number(res.viewCount) + 1,
+        });
+        await this.redisService.set(cacheKey, '1', 8);
+      }
       return Number(res.viewCount) + 1;
     }
   }
