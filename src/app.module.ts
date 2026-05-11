@@ -7,8 +7,9 @@ import { ArticleModule } from './article/article.module';
 import { User } from './user/entities/user.entity';
 import { Article } from './article/entities/article.entity';
 import { RedisModule } from './redis/redis.module';
-import { ScheduleModule, SchedulerRegistry } from '@nestjs/schedule';
+import { Cron, ScheduleModule, SchedulerRegistry } from '@nestjs/schedule';
 import { TaskModule } from './task/task.module';
+import { CronJob } from 'cron/dist/job';
 
 @Module({
   imports: [
@@ -77,5 +78,28 @@ export class AppModule {
     console.log('intervals', this.schedulerRegistry.getIntervals());
     console.log('timeouts', this.schedulerRegistry.getTimeouts());
 
+    // add cron job
+    const job = new CronJob('*/5 * * * * *', () => {
+      console.log('Cron job executed every 5 seconds at', new Date());
+    });
+    this.schedulerRegistry.addCronJob('manualCron', job);
+    job.start();
+
+    // add interval
+    const interval = setInterval(() => {
+      console.log('Interval task executed at', new Date());
+    }, 10000);
+    this.schedulerRegistry.addInterval('manualInterval', interval);
+
+    // add timeout
+    const timeout = setTimeout(() => {
+      console.log('Timeout task executed at', new Date());
+    }, 5000);
+    this.schedulerRegistry.addTimeout('manualTimeout', timeout);
+
+    console.log('After adding manual tasks:');
+    console.log('crons', this.schedulerRegistry.getCronJobs());
+    console.log('intervals', this.schedulerRegistry.getIntervals());
+    console.log('timeouts', this.schedulerRegistry.getTimeouts());
   }
 }
