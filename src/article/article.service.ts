@@ -1,14 +1,24 @@
-import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
 import { InjectEntityManager } from '@nestjs/typeorm';
 import { EntityManager } from 'typeorm';
 import { Article } from './entities/article.entity';
+import { RedisService } from 'src/redis/redis.service';
 
 @Injectable()
 export class ArticleService {
   @InjectEntityManager()
   private entityManager: EntityManager;
+
+  @Inject(RedisService)
+  private redisService: RedisService;
 
   create(createArticleDto: CreateArticleDto) {
     return 'This action adds a new article';
@@ -25,15 +35,35 @@ export class ArticleService {
   }
 
   async view(id: number) {
-    const article = await this.findOne(id);
+    const res = await this.redisService.hashGet(`article:${id}:views`);
 
-    if (article) {
-      article.viewCount = (article.viewCount || 0) + 1;
-      await this.entityManager.save(Article, article);
-      return article;
+    if (res.viewCount === undefined) {
+      const article = await this.findOne(id);
+
+      if (article) {
+        article.viewCount = (article.viewCount || 0) + 1;
+        await this.entityManager.update(
+          Article,
+          { id: article.id },
+          { viewCount: article.viewCount },
+        );
+
+        await this.redisService.hashSet(`article:${id}:views`, {
+          viewCount: article.viewCount || 0,
+          likeCount: article.likeCount || 0,
+          collectCount: article.collectCount || 0,
+        });
+
+        return article.viewCount;
+      }
+      throw new NotFoundException('文章不存在');
+    } else {
+      await this.redisService.hashSet(`article:${id}:views`, {
+        ...res,
+        viewCount: Number(res.viewCount) + 1,
+      });
+      return Number(res.viewCount) + 1;
     }
-
-    throw new NotFoundException(`Article with id ${id} not found`);
   }
 
   update(id: number, updateArticleDto: UpdateArticleDto) {
